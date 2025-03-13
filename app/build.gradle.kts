@@ -4,15 +4,14 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt.android)
-
 }
 
 android {
-    namespace = "cz.mendelu.pef.todo"
+    namespace = "cz.mendelu.todo"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "cz.mendelu.pef.todo"
+        applicationId = "cz.mendelu.todo"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
@@ -59,9 +58,7 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
-
     implementation(libs.navigation.compose)
-
     // Room
     implementation(libs.room.ktx)
     implementation(libs.room.viewmodel)
@@ -70,10 +67,9 @@ dependencies {
     ksp(libs.room.compiler.ksp)
 
 
-    // Hilt
+// Hilt
     implementation(libs.hilt.android)
     implementation(libs.hilt.compose)
     ksp(libs.hilt.compiler.ksp)
-
 
 }
