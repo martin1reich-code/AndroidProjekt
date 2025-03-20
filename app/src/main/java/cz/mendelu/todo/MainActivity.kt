@@ -22,6 +22,7 @@ import cz.mendelu.todo.navigation.Destitnation
 import cz.mendelu.todo.navigation.NavGraph
 import cz.mendelu.todo.ui.theme.TodoTheme
 import dagger.hilt.android.AndroidEntryPoint
+import kotlin.text.Typography.dagger
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {

@@ -1,7 +1,9 @@
 package cz.mendelu.todo
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -50,23 +52,23 @@ fun TaskListScreen(navigation: INavigationRouter){
         },
          floatingActionButton = {
              FloatingActionButton(onClick = {
-                navigation.navigateAddEditTask()
+                navigation.navigateAddEditTask(null)
              }) {
                  
              }
          }
     ) {
-        TasklistScreenContent(paddingValues =  it, tasks = tasks)
+        TasklistScreenContent(paddingValues =  it, tasks = tasks,navigation = navigation)
 
     }
 }
 @Composable
-fun TasklistScreenContent(paddingValues: PaddingValues, tasks:List<Task>){
+fun TasklistScreenContent(paddingValues: PaddingValues, tasks:List<Task>,navigation: INavigationRouter){
     LazyColumn(modifier = Modifier.padding(paddingValues)) {
         tasks.forEach{
             item {
                 TaskRow(it) {
-
+                navigation.navigateAddEditTask(it.id)
                 }
             }
         }
@@ -76,7 +78,8 @@ fun TasklistScreenContent(paddingValues: PaddingValues, tasks:List<Task>){
 @Composable
 fun TaskRow(task: Task,
             onRowClick: () -> Unit){
-    Text(text = task.text)
-
+    Row(modifier = Modifier.clickable { onRowClick() }) {
+        Text(text = task.text)
+    }
 
 }

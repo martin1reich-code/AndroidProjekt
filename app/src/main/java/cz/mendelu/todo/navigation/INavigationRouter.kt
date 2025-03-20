@@ -1,6 +1,6 @@
 package cz.mendelu.todo.navigation
 
 interface INavigationRouter {
-    fun navigateAddEditTask()
+    fun navigateAddEditTask(id: Long?)
     fun returnBack()
 }
