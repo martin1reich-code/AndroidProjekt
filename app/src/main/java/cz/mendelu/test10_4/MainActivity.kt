@@ -21,7 +21,7 @@ class MainActivity : ComponentActivity() {
             Test104Theme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Greeting(
-                        name = "Android",
+                        name = "Android",//halo
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
