@@ -26,6 +26,7 @@ import cz.mendelu.pef.test10_4.navigation.INavigationRouter
 @Composable
 fun NewBloodeScreen(navigation: INavigationRouter) {
     val viewModel = hiltViewModel<ListViewModel>()
+
     Scaffold(
         topBar = {
             TopAppBar(

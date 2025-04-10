@@ -51,7 +51,7 @@ fun ListScreen(navigation: INavigationRouter){
         topBar = {
             TopAppBar(
                 title = {
-                    Text(text = "Novy zanaznam")
+                    Text(text = "Seznam zanaznam")
                 },
                 navigationIcon = {
                     IconButton(onClick = {
