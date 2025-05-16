@@ -59,7 +59,7 @@ fun Addcontent(paddingValues: PaddingValues, navigation: INavigationRouter){
             onValueChange = {
                 country = it
 
-            }
+            },label = { Text("Country") }
         )
 
         OutlinedTextField(
@@ -67,7 +67,7 @@ fun Addcontent(paddingValues: PaddingValues, navigation: INavigationRouter){
             onValueChange = {
                 number = it
 
-            }
+            },label = { Text("Numbre of colors in flag") },
         )
 
         Button(onClick = {
