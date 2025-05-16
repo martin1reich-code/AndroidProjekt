@@ -64,16 +64,18 @@ fun Addcontent(paddingValues: PaddingValues, navigation: INavigationRouter){
 
         OutlinedTextField(
             value = number,
-            onValueChange = {
+            onValueChange = {if (it.matches(Regex("^\\d*$")))
                 number = it
 
             },label = { Text("Numbre of colors in flag") },
         )
 
         Button(onClick = {
-
+            if(country.isNotBlank() && number.isNotBlank()){
             viewModel.insert(country = country, number= number.toInt())
-            navigation.returnBack()
+            navigation.returnBack()}else{
+
+            }
 
         }) {
             Text("Save task")
