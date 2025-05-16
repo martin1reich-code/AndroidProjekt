@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
 import cz.mendelu.pef.test10_4.navigation.INavigationRouter
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -39,37 +40,39 @@ fun AddScreen(navigation: INavigationRouter) {
                 })
         }
     ){
-        NewBloodeScreenconten(it,navigation)
+        Addcontent(it,navigation)
     }
 
 }
 
 @Composable
-fun NewBloodeScreenconten(paddingValues: PaddingValues, navigation: INavigationRouter){
-    var sys by rememberSaveable { mutableStateOf("") }
+fun Addcontent(paddingValues: PaddingValues, navigation: INavigationRouter){
+    val viewModel = hiltViewModel<AddViewModel>()
 
-    var dys by rememberSaveable { mutableStateOf("") }
+    var country by rememberSaveable { mutableStateOf("") }
+
+    var number by rememberSaveable { mutableStateOf("") }
 
     Column(modifier = Modifier.padding(paddingValues)) {
         OutlinedTextField(
-            value = sys,
+            value = country,
             onValueChange = {
-                sys = it
+                country = it
 
             }
         )
 
         OutlinedTextField(
-            value = dys,
+            value = number,
             onValueChange = {
-                dys = it
+                number = it
 
             }
         )
 
         Button(onClick = {
 
-            //viewModel.insert(dyastolickz = dys, systolicky = sys)
+            viewModel.insert(country = country, number= number.toInt())
             navigation.returnBack()
 
         }) {
