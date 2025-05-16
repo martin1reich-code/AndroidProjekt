@@ -96,7 +96,7 @@ fun TaskRow(flag: Flag,
     Column(modifier = Modifier.clickable { onRowClick() }) {
         Text(text = flag.country)
 
-        Text(text = flag.numberColors.toString())
+        Text(text = flag.numberColors.toString() + " colors")
 
 
     }
