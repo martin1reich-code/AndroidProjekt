@@ -1,5 +1,6 @@
 package com.example.ukol2
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -32,7 +33,9 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContentProviderCompat.requireContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
@@ -69,8 +72,11 @@ fun AddTripScreen(navigation: INavigationRouter){
 @Composable
 fun AddTripScreenContent(paddingValues: PaddingValues,navigation: INavigationRouter){
     Column(modifier = Modifier.padding(paddingValues)) {
+
     val viewModel = hiltViewModel<AddTripScreenViewModel>()
     val state = viewModel.addTripUIState.collectAsStateWithLifecycle()
+
+
 
     val fromLocation = remember { mutableStateOf("") }
     val toLocation = remember { mutableStateOf("") }
@@ -158,12 +164,14 @@ fun AddTripScreenContent(paddingValues: PaddingValues,navigation: INavigationRou
             .fillMaxWidth()
             .heightIn(min = 100.dp)
     )
-
+        val context = LocalContext.current
     Button(
         onClick = {
            val returnT: Boolean= viewModel.save()
             if (returnT) {
                 navigation.returnBack()
+            }else{
+                Toast.makeText(context, "Prosím, vyplň všechna červená pole.", Toast.LENGTH_SHORT).show()
             }
         },
         modifier = Modifier.fillMaxWidth()

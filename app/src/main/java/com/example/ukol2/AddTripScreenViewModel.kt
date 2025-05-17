@@ -39,7 +39,7 @@ class AddTripScreenViewModel @Inject constructor
             if (text == "BENZIN") {
                 _addTripUIState.value =
                     _addTripUIState.value.copy(trip = _addTripUIState.value.trip.copy(fuelType = "Benzín"))
-            }else{
+            }else if(text== "NAFTA"){
                 _addTripUIState.value =
                     _addTripUIState.value.copy(trip = _addTripUIState.value.trip.copy(fuelType = "Nafta"))
             }
@@ -50,7 +50,8 @@ class AddTripScreenViewModel @Inject constructor
         if(!addTripUIState.value.trip.fromLocation.isBlank() &&
             !addTripUIState.value.trip.toLocation.isBlank() &&
             !(addTripUIState.value.trip.distanceKm==0.0) &&
-            !(addTripUIState.value.trip.fuelPrice==0.0)
+            !(addTripUIState.value.trip.fuelPrice==0.0) &&
+            !(addTripUIState.value.trip.fuelType.isBlank())
             ){
         viewModelScope.launch {
             repository.insert(_addTripUIState.value.trip)

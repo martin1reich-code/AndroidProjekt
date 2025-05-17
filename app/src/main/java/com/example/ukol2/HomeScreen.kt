@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.AccountBox
@@ -169,7 +170,7 @@ fun TaskRow(trips: TripRecord,
             if (trips.fuelType == "Benzín") {
                 Icon(imageVector = Icons.Default.ThumbUp, contentDescription = null)
             } else {
-                Icon(imageVector = Icons.Default.Warning, contentDescription = null)
+                Icon(imageVector = Icons.Default.Star, contentDescription = null)
             }
         }
     }
