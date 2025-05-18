@@ -77,8 +77,10 @@ class StatisticviewModel @Inject constructor
         }
         if (benzin > nafta){
             palivo = "Benzín"
-        }else{
+        }else if(benzin < nafta){
             palivo = "Nafta"
+        }else{
+            palivo = "Na stejno"
         }
     }
 

@@ -5,7 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database(entities = [TripRecord::class], version = 3, exportSchema = true)
+@Database(entities = [TripRecord::class], version = 4, exportSchema = true)
 abstract class TripRecordsDatabase : RoomDatabase() {
 
     abstract fun tasksDao(): TripRecordsDao

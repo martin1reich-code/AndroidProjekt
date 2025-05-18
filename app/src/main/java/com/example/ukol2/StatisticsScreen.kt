@@ -88,7 +88,7 @@ fun StatisticsScreenContent(paddingValues: PaddingValues, viewModle: Statisticvi
         )
         if (viewModle.palivo == "Benzín") {
             Icon(imageVector = Icons.Default.ThumbUp, contentDescription = null)
-        } else {
+        } else if(viewModle.palivo == "Nafta"){
             Icon(imageVector = Icons.Default.Star, contentDescription = null)
         }}
     }
