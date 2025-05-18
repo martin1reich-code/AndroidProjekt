@@ -30,8 +30,16 @@ fun NavGraph(
             ListScreen(navRouter)
         }
 
-        composable(route = Destination.EditScreen.route) {
-            EditScreen(navRouter)
+        composable(route = "${Destination.EditScreen.route}/{id}",
+            arguments = listOf(
+                navArgument("id"){
+                    type = NavType.LongType
+                    defaultValue = -1L
+                }
+            )
+        ) {
+            val id = it.arguments?.getLong("id")
+            EditScreen(navRouter, id)
         }
         composable(route = Destination.FavoriteListScreen.route) {
             FavoriteListScreen(navRouter)

@@ -1,10 +1,157 @@
 package com.example.project
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import cz.mendelu.pef.project.database.Song
 import cz.mendelu.pef.project.navigation.INavigationRouter
 import cz.mendelu.pef.project.navigation.NavigationRouterImpl
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FavoriteListScreen(navigation: INavigationRouter){
+    val viewModel = hiltViewModel<ListScreenViewModel>()
 
+
+
+    val state = viewModel.songListUIState.collectAsStateWithLifecycle()
+
+    val songs = remember { mutableStateListOf<Song>() }
+
+    state.value.let {
+        when(it){
+            is ListScreenUIState.Default -> {
+                viewModel.loadTasks()
+            }
+
+            is ListScreenUIState.Success -> {
+                // todo mam seznam z databaze
+                songs.clear()
+                songs.addAll(it.song)
+            }
+        }
+    }
+
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = { Text("Oblibene") }
+            )
+        },bottomBar = {
+            NavigationBar {
+                NavigationBarItem(
+                    selected = false, // podle aktuální obrazovky
+                    onClick = { navigation.navigateToListScreen() },
+                    icon = { Icon(Icons.Default.MusicNote, contentDescription = "Domů") },
+                    //label = { Text("Domů") }
+                )
+                NavigationBarItem(
+                    selected = true,
+                    onClick = { /* navigation.navigateToFavoriteListScreen()*/ },
+                    icon = { Icon(Icons.Default.Star, contentDescription = "Oblíbené") },
+                    //label = { Text("Hledat") }
+                )
+                NavigationBarItem(
+                    selected = false,
+                    onClick = { navigation.navigateToSetingsScreen() },
+                    icon = { Icon(Icons.Default.Settings, contentDescription = "nastavení") },
+                    //label = { Text("Profil") }
+                )
+            }
+        }
+    ) {
+        FavoriteContent(songs = songs, paddingValues = it, navigation = navigation, viewModel=viewModel)
+    }
+}
+
+@Composable
+fun FavoriteContent(songs: List<Song>, paddingValues: PaddingValues,navigation: INavigationRouter, viewModel: ListScreenViewModel){
+    Box(modifier = Modifier.padding(paddingValues)) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+        ) {
+            items(songs) { song ->
+                if (song.isFavorite == true){
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            navigation.navigateToDetailScreen(song.id)
+                        }
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.Start
+                ) {
+                    // Ikona alba nebo zástupná ikona
+                    Icon(
+                        imageVector = Icons.Outlined.Favorite, // nebo jiná ikona
+                        contentDescription = "Song Icon",
+                        modifier = Modifier
+                            .size(30.dp)
+                            .padding(end = 8.dp)
+                    )
+
+                    // Text pro název a umělce písně
+                    Text(
+                        text = song.title + " - " + song.artist,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 24.sp,
+                        modifier = Modifier
+                            .align(Alignment.CenterVertically) // Vertikální zarovnání na střed
+                            .weight(1f) // Zabere zbylý prostor
+                            .padding(end = 8.dp)
+                    )
+
+                    // Ikona pro označení oblíbenosti
+                    Icon(
+                        imageVector = if (song.isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
+                        contentDescription = if (song.isFavorite) "Vybráno" else "Nevybráno",
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clickable { viewModel.toggleFavorite(song) }
+                    )
+                }
+            }
+        }
+    }
+    }
 }

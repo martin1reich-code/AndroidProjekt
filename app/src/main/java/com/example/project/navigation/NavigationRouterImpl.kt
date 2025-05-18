@@ -16,8 +16,12 @@ class NavigationRouterImpl(private val navController: NavController) : INavigati
 
     }
 
-    override fun navigateToEditScreen() {
-        navController.navigate(Destination.EditScreen.route)
+    override fun navigateToEditScreen(id: Long?) {
+        if (id != null) {
+            navController.navigate("${Destination.EditScreen.route}/${id}")
+        } else {
+            navController.navigate(Destination.EditScreen.route)
+        }
     }
 
     override fun navigateToFavoriteListScreen() {

@@ -16,11 +16,17 @@ interface SongsDao {
     @Query("SELECT * FROM songs")
     fun getAll(): Flow<List<Song>>
     @Update
-    suspend fun updateSong(song: Song)
+    suspend fun update(song: Song)
 
 
     @Delete
     suspend fun deleteSong(song: Song)
+
+    @Query("SELECT * FROM songs WHERE id = :id")
+    suspend fun getById(id: Long): Song
+
+    @Delete
+    suspend fun delete(song: Song)
 
 
 }

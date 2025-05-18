@@ -34,7 +34,7 @@ class ListScreenViewModel @Inject constructor(private val repository: ISongLocal
       fun toggleFavorite(song: Song) {
                                     val updatedSong = song.copy(isFavorite = !song.isFavorite)
                                     viewModelScope.launch {
-                                    repository.updateSong(updatedSong)
+                                    repository.update(updatedSong)
                                     }
                                     }
 
@@ -47,7 +47,7 @@ class ListScreenViewModel @Inject constructor(private val repository: ISongLocal
 
     fun update(song: Song) {
         viewModelScope.launch {
-            repository.updateSong(song)
+            repository.update(song)
         }
     }
 }

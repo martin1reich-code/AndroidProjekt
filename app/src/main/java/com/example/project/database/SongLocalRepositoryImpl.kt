@@ -13,9 +13,14 @@ class SongLocalRepositoryImpl @Inject constructor(private val SongsDao: SongsDao
         return SongsDao.getAll()
     }
 
-    override suspend fun updateSong(song: Song){
-        SongsDao.updateSong(song)
+    override suspend fun update(song: Song){
+        SongsDao.update(song)
     }
-
+    override suspend fun getById(id: Long): Song {
+        return SongsDao.getById(id)
+    }
+    override suspend fun delete(song: Song) {
+        SongsDao.delete(song)
+    }
 
 }

@@ -5,6 +5,8 @@ import kotlinx.coroutines.flow.Flow
 interface ISongLocalRepository {
     suspend fun insert(song: Song)
     fun getAll(): Flow<List<Song>>
-    suspend fun updateSong(song: Song)
+    suspend fun update(song: Song)
+    suspend fun getById(id: Long): Song
+    suspend fun delete(song: Song)
 
 }

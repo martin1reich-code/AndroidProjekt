@@ -1,4 +1,5 @@
 package com.example.project
+import android.content.Intent
 import android.net.Uri
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
@@ -21,14 +22,19 @@ import cz.mendelu.pef.project.navigation.NavigationRouterImpl
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
-
+import androidx.compose.ui.Alignment
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.collectAsState
@@ -38,6 +44,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
@@ -76,14 +83,46 @@ fun ListScreen(navigation: INavigationRouter) {
     var showBottomSheet by remember { mutableStateOf(false) }
 
     var pickedFileUri by remember { mutableStateOf<Uri?>(null) }
+    val context = LocalContext.current
 
     val launcher = rememberLauncherForActivityResult1(
         contract = ActivityResultContracts.OpenDocument(),
         onResult = { uri ->
-            pickedFileUri = uri
-            // Tady můžeš třeba uložit Uri do databáze nebo předat dál
+            uri?.let {
+                // Trvalé oprávnění pro přístup i po restartu
+                context.contentResolver.takePersistableUriPermission(
+                    it,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+                pickedFileUri = it
+            }
         }
     )
+
+    if (showBottomSheet) {
+        AddSongBottomSheet(
+            onConfirm = { title, artist ->
+                pickedFileUri?.let { uri ->
+                    viewModel.insert(
+                        title = title,
+                        artist = artist,
+                        albumCoverUri = null,
+                        filePath = uri.toString(),  // bezpečně uložené jako String
+                        isFavorite = false,
+                        duration = 25555555
+                    )
+                }
+                showBottomSheet = false
+            },
+            onPickFile = {
+                // Spustí výběr souboru (pouze audio)
+                launcher.launch(arrayOf("audio/*"))
+            },
+            onDismiss = {
+                showBottomSheet = false
+            }
+        )
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -100,38 +139,31 @@ fun ListScreen(navigation: INavigationRouter) {
             }) {
                 Icon(Icons.Default.Add, contentDescription = "Přidat skladbu")
             }
+        },bottomBar = {
+            NavigationBar {
+                NavigationBarItem(
+                    selected = true, // podle aktuální obrazovky
+                    onClick = {/* navigation.navigateToListScreen()*/ },
+                    icon = { Icon(Icons.Default.MusicNote, contentDescription = "Domů") },
+                    //label = { Text("Domů") }
+                )
+                NavigationBarItem(
+                    selected = false,
+                    onClick = { navigation.navigateToFavoriteListScreen() },
+                    icon = { Icon(Icons.Default.Star, contentDescription = "Oblíbené") },
+                    //label = { Text("Hledat") }
+                )
+                NavigationBarItem(
+                    selected = false,
+                    onClick = { navigation.navigateToSetingsScreen() },
+                    icon = { Icon(Icons.Default.Settings, contentDescription = "nastavení") },
+                    //label = { Text("Profil") }
+                )
+            }
         }
     ) {
         ListContent(songs = songs, paddingValues = it, navigation = navigation, viewModel=viewModel)
     }
-
-
-
-
-
-    if (showBottomSheet) {
-        AddSongBottomSheet(
-            onConfirm = { title, artist ->
-
-                viewModel.insert(title =title,artist = artist, albumCoverUri = null,
-                    filePath = pickedFileUri.toString(),isFavorite=false,duration=25555555)
-
-                showBottomSheet = false
-            },
-            onPickFile = {
-                // Otevři file picker, např. pomocí ActivityResultLauncher
-                launcher.launch(arrayOf("audio/mpeg"))
-            },
-            onDismiss = {
-                showBottomSheet = false
-            }
-        )
-    }
-
-
-
-
-
 
 
 
@@ -153,32 +185,39 @@ fun ListContent(songs: List<Song>, paddingValues: PaddingValues,navigation: INav
                     .clickable {
                         navigation.navigateToDetailScreen(song.id)
                     }
-                    .padding(start = 16.dp, end = 50.dp, top = 16.dp, bottom = 16.dp),
+                    .padding(16.dp),
                 horizontalArrangement = Arrangement.Start
             ) {
-                Icon(// taby bude ta fotka alba/zastupnej obrázek
-                    imageVector = Icons.Outlined.Favorite, // můžeš změnit na jinou ikonu
+                // Ikona alba nebo zástupná ikona
+                Icon(
+                    imageVector = Icons.Outlined.Favorite, // nebo jiná ikona
                     contentDescription = "Song Icon",
                     modifier = Modifier
                         .size(30.dp)
                         .padding(end = 8.dp)
                 )
-                Text(text = song.title + " - "+ song.artist,maxLines = 1,
-                    overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold,
-                    fontSize = 24.sp,modifier = Modifier
-                        .weight(1f)
-                        .padding(end = 8.dp))
-                Icon(
-                    imageVector = if (song.isFavorite) Icons.Filled.Star else Icons.Outlined.Star,
-                    contentDescription = if (song.isFavorite) "Vybráno" else "Nevybráno",
+
+                // Text pro název a umělce písně
+                Text(
+                    text = song.title + " - " + song.artist,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 24.sp,
                     modifier = Modifier
-                        .size(30.dp)
-                        .clickable { viewModel.toggleFavorite(song) }
-
-
-
+                        .align(Alignment.CenterVertically) // Vertikální zarovnání na střed
+                        .weight(1f) // Zabere zbylý prostor
+                        .padding(end = 8.dp)
                 )
 
+                // Ikona pro označení oblíbenosti
+                Icon(
+                    imageVector = if (song.isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
+                    contentDescription = if (song.isFavorite) "Vybráno" else "Nevybráno",
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clickable { viewModel.toggleFavorite(song) }
+                )
             }
         }
     }

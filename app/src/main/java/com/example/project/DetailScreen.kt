@@ -1,21 +1,38 @@
 package com.example.project
 
+import android.media.MediaPlayer
+import android.net.Uri
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import cz.mendelu.pef.project.database.Song
 import cz.mendelu.pef.project.navigation.INavigationRouter
 import cz.mendelu.pef.project.navigation.NavigationRouterImpl
 
@@ -23,6 +40,16 @@ import cz.mendelu.pef.project.navigation.NavigationRouterImpl
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailScreen(navigation: INavigationRouter,id: Long?){
+    val viewModel = hiltViewModel<DetailViewModel>()
+
+    LaunchedEffect(id) {
+        viewModel.loadTask(id)
+    }
+
+
+
+    val state = viewModel.detailUIState.collectAsStateWithLifecycle()
+
 
 
 
@@ -30,25 +57,27 @@ fun DetailScreen(navigation: INavigationRouter,id: Long?){
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("ID") },navigationIcon = {
+                title = { Text(text = state.value.song.title,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis ) },navigationIcon = {
                     IconButton(onClick = {
                         navigation.returnBack()
                     }) {
                         Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
                     }
-                }
-            )
+                },actions = {
+                    IconButton(onClick = {
+                        navigation.navigateToEditScreen(state.value.song.id)
+                    }) {
+                        Icon(imageVector = Icons.Outlined.MoreVert, contentDescription = null)
+                    }
+                },
+
+                )
         },
-        floatingActionButton = {
-            FloatingActionButton(onClick = {
-                // Navigace na obrazovku pro přidání nové skladby
-                // navigation.navigateToAddSong()
-            }) {
-                Icon(Icons.Default.Add, contentDescription = "Přidat skladbu")
-            }
-        }
+
     ) {
-        DetailContent(it)
+        DetailContent(it,viewModel)
     }
 
 
@@ -58,8 +87,59 @@ fun DetailScreen(navigation: INavigationRouter,id: Long?){
 
 
 @Composable
-fun DetailContent(paddingValues: PaddingValues){
-    Box(modifier = Modifier.padding(paddingValues)) {
-        Text("ahoj")
-}}
+fun DetailContent(
+    paddingValues: PaddingValues,
+    viewModel: DetailViewModel = hiltViewModel() // přístup k songu i funkcím
+) {
+    val state = viewModel.detailUIState.collectAsStateWithLifecycle()
+    val song = state.value.song
+
+    val isPlaying = state.value.isPlaying
+    val progress = state.value.playbackProgress
+
+
+
+    Column(
+        modifier = Modifier
+            .padding(paddingValues)
+            .padding(16.dp)
+            .fillMaxSize()
+    ) {
+        // 1. Obrázek (album cover)
+       /* song.albumCoverUri?.let { uri ->
+            AsyncImage( // coil-compose dependency
+                model = uri,
+                contentDescription = "Album Cover",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
+            )
+        } ?: Text("Obrázek není dostupný")
+
+        Spacer(modifier = Modifier.padding(16.dp))
+*/
+        // 2. Tlačítko pro přehrání / pozastavení
+        Button(onClick = {
+            if (isPlaying) viewModel.pauseSong() else viewModel.playSong()
+        }) {
+            Text(if (isPlaying) "Pozastavit" else "Přehrát")
+        }
+
+        Spacer(modifier = Modifier.padding(8.dp))
+
+        // 3. Progress bar
+        LinearProgressIndicator(
+            progress = { progress }, // 0.0f - 1.0f
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp)
+        )
+
+        // 4. Info čas
+        Text(
+            text = "${(progress * song.duration / 1000).toInt()}s / ${song.duration / 1000}s",
+            modifier = Modifier.padding(top = 4.dp)
+        )
+    }
+}
 
