@@ -30,6 +30,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cz.mendelu.pef.navigation.INavigationRouter
 
 
@@ -38,6 +40,8 @@ import cz.mendelu.pef.navigation.INavigationRouter
 fun AddEditTaskScreen(
     navigation: INavigationRouter,
 ){
+    val viewModel = hiltViewModel<AddViewModel>()
+    val state = viewModel.addUIState.collectAsStateWithLifecycle()
     Scaffold(
 
         topBar = {
@@ -54,7 +58,7 @@ fun AddEditTaskScreen(
         },
 
         ) {
-        AddContent(it)
+        AddContent(it,actions = viewModel,state.value, navigation)
     }
 
 }
@@ -62,6 +66,54 @@ fun AddEditTaskScreen(
 @Composable
 fun AddContent(
     paddingValues: PaddingValues,
+    actions: AddViewModel,
+    data: AddUIState,
+    navigation: INavigationRouter,
 ){
+    Column (modifier = Modifier.padding(paddingValues)){
 
+        OutlinedTextField(
+            modifier = Modifier.fillMaxWidth(),
+            label = {
+                Text(text = "qusetion")
+            },
+            value = data.knowlege.question,
+            onValueChange = {
+                actions.onTextChanged(text = it, type = "question")
+            },
+            isError = data.taskTextError != null,
+            supportingText = {
+                if (data.taskTextError != null){
+                    Text(text = stringResource(data.taskTextError!!))
+
+                }
+            }
+        )
+        OutlinedTextField(
+            modifier = Modifier.fillMaxWidth(),
+            label = {
+                Text(text = "ansewer")
+            },
+            value = data.knowlege.answer,
+            onValueChange = {
+                actions.onTextChanged(text = it, type = "ansewer")
+            },
+            isError = data.taskTextError != null,
+            supportingText = {
+                if (data.taskTextError != null){
+                    Text(text = stringResource(data.taskTextError!!))
+
+                }
+            }
+        )
+        Button(
+            modifier = Modifier.fillMaxWidth()
+            ,onClick = {
+               if (actions.saveTask()) {
+                navigation.returnBack()}
+            }) {
+            Text("Save task")
+        }
+
+    }
 }
