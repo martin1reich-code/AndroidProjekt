@@ -82,7 +82,13 @@ fun AddContent(
             onValueChange = {
                 actions.onTextChanged(text = it, type = "question")
             },
-            isError = true,
+            isError = data.taskTextError != null,
+            supportingText = {
+                if (data.taskTextError != null){
+                    Text(text = stringResource(data.taskTextError!!))
+                    //Text(text = context.getString(data.taskTextError!!))
+                }
+            }
         )
         OutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
@@ -93,7 +99,13 @@ fun AddContent(
             onValueChange = {
                 actions.onTextChanged(text = it, type = "ansewer")
             },
-            isError = true,
+            isError = data.taskTextError != null,
+            supportingText = {
+                if (data.taskTextError != null){
+                    Text(text = stringResource(data.taskTextError!!))
+                    //Text(text = context.getString(data.taskTextError!!))
+                }
+            }
 
         )
         val context = LocalContext.current
@@ -103,7 +115,7 @@ fun AddContent(
                if (actions.saveTask()) {
                 navigation.returnBack()
                }else{
-                   Toast.makeText(context, "Cervena pole jsou povinna.", Toast.LENGTH_SHORT).show()
+
                }
             }) {
             Text("Ulozit")

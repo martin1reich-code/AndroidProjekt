@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">exam_20250522.xreich</string>
+    <string name="cannot_be_empty">Cannot be empty</string>
 </resources>

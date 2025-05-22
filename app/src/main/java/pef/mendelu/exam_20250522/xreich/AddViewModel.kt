@@ -48,7 +48,7 @@ class AddViewModel @Inject constructor
             }
             return true
         } else {
-            //_addUIState.value = _addUIState.value.copy(taskTextError = R.string.cannot_be_empty)
+            _addUIState.value = _addUIState.value.copy(taskTextError = R.string.cannot_be_empty)
             return false
         }
 
