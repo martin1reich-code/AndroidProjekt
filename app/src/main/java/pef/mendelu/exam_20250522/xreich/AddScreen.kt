@@ -1,5 +1,6 @@
 package pef.mendelu.exam_20250522.xreich
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -81,13 +82,7 @@ fun AddContent(
             onValueChange = {
                 actions.onTextChanged(text = it, type = "question")
             },
-            isError = data.taskTextError != null,
-            supportingText = {
-                if (data.taskTextError != null){
-                    Text(text = stringResource(data.taskTextError!!))
-
-                }
-            }
+            isError = true,
         )
         OutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
@@ -98,19 +93,18 @@ fun AddContent(
             onValueChange = {
                 actions.onTextChanged(text = it, type = "ansewer")
             },
-            isError = data.taskTextError != null,
-            supportingText = {
-                if (data.taskTextError != null){
-                    Text(text = stringResource(data.taskTextError!!))
+            isError = true,
 
-                }
-            }
         )
+        val context = LocalContext.current
         Button(
             modifier = Modifier.fillMaxWidth()
             ,onClick = {
                if (actions.saveTask()) {
-                navigation.returnBack()}
+                navigation.returnBack()
+               }else{
+                   Toast.makeText(context, "Cervena pole jsou povinna.", Toast.LENGTH_SHORT).show()
+               }
             }) {
             Text("Save task")
         }

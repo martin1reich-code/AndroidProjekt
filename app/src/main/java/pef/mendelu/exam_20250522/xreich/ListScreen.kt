@@ -1,6 +1,7 @@
 package pef.mendelu.exam_20250522.xreich
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,10 +21,12 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.room.util.TableInfo
 import cz.mendelu.pef.database.Knowledge
 import cz.mendelu.pef.navigation.INavigationRouter
 
@@ -111,9 +114,11 @@ fun TaskRow(
         ),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(" otazka"+knowledge.question )
-        Text(" odpoved"+knowledge.answer )
-        Text(" cislo kliknuti"+knowledge.numberOfClick )}
+        Column{
+        Text("otazka: "+knowledge.question )
+
+        Text("odpoved: "+knowledge.answer )
+        Text("cislo kliknuti: "+knowledge.numberOfClick )}}
     }
 
 
