@@ -76,7 +76,7 @@ fun AddContent(
         OutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
             label = {
-                Text(text = "qusetion")
+                Text(text = "Otazka")
             },
             value = data.knowlege.question,
             onValueChange = {
@@ -87,7 +87,7 @@ fun AddContent(
         OutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
             label = {
-                Text(text = "ansewer")
+                Text(text = "Odpoved")
             },
             value = data.knowlege.answer,
             onValueChange = {
@@ -106,7 +106,7 @@ fun AddContent(
                    Toast.makeText(context, "Cervena pole jsou povinna.", Toast.LENGTH_SHORT).show()
                }
             }) {
-            Text("Save task")
+            Text("Ulozit")
         }
 
     }
