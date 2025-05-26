@@ -8,5 +8,7 @@ interface ISongLocalRepository {
     suspend fun update(song: Song)
     suspend fun getById(id: Long): Song
     suspend fun delete(song: Song)
+    suspend fun getPreviousValidSongId(currentId: Long): Long?
+    suspend fun getNextValidSongId(currentId: Long): Long?
 
 }

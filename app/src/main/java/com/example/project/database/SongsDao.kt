@@ -28,5 +28,11 @@ interface SongsDao {
     @Delete
     suspend fun delete(song: Song)
 
+    @Query("SELECT id FROM songs WHERE id < :currentId ORDER BY id DESC LIMIT 1")
+    suspend fun getPreviousValidSongId(currentId: Long): Long?
+
+    @Query("SELECT MAX(id) FROM songs")
+    suspend fun getMaxSongId(): Long?
+
 
 }

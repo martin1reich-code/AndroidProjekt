@@ -22,7 +22,9 @@ import cz.mendelu.pef.project.navigation.NavigationRouterImpl
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.QuestionMark
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.ui.Alignment
@@ -44,12 +46,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
 import cz.mendelu.pef.project.navigation.INavigationRouter
 import androidx.activity.compose.rememberLauncherForActivityResult as rememberLauncherForActivityResult1
 
@@ -72,7 +77,7 @@ fun ListScreen(navigation: INavigationRouter) {
             }
 
             is ListScreenUIState.Success -> {
-                // todo mam seznam z databaze
+
                 songs.clear()
                 songs.addAll(it.song)
             }
@@ -189,12 +194,23 @@ fun ListContent(songs: List<Song>, paddingValues: PaddingValues,navigation: INav
                 horizontalArrangement = Arrangement.Start
             ) {
                 // Ikona alba nebo zástupná ikona
-                Icon(
-                    imageVector = Icons.Outlined.Favorite, // nebo jiná ikona
-                    contentDescription = "Song Icon",
+                song.albumCoverUri?.let { uri ->
+                    AsyncImage(
+                        model = uri,
+                        contentDescription = "Album Cover",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .padding(end = 20.dp)             // padding nejdřív
+                            .size(80.dp)                      // čtvercová velikost
+                            .clip(RoundedCornerShape(16.dp))  // zaoblení rohů
+                    )
+                }
+                    ?: Icon(
+                    imageVector = Icons.Filled.QuestionMark,
+                    contentDescription = "cove",
                     modifier = Modifier
-                        .size(30.dp)
-                        .padding(end = 8.dp)
+                        .size(40.dp)
+
                 )
 
                 // Text pro název a umělce písně
@@ -216,7 +232,7 @@ fun ListContent(songs: List<Song>, paddingValues: PaddingValues,navigation: INav
                     contentDescription = if (song.isFavorite) "Vybráno" else "Nevybráno",
                     modifier = Modifier
                         .size(40.dp)
-                        .clickable { viewModel.toggleFavorite(song) }
+                        .clickable { viewModel.toggleFavorite(song) }.align(Alignment.CenterVertically)
                 )
             }
         }

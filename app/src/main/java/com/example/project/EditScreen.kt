@@ -1,5 +1,10 @@
 package com.example.project
 
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -20,10 +25,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
 import cz.mendelu.pef.project.navigation.INavigationRouter
 
 
@@ -77,7 +87,7 @@ fun EditContent(
     navigation: INavigationRouter
 ) {
     // Lokální stav pro editaci
-
+    val albumCoverUri = remember { mutableStateOf(data.song.albumCoverUri ?: "") }
 
 
     Column(modifier = Modifier
@@ -97,6 +107,7 @@ fun EditContent(
             label = { Text("Interpret") },
             modifier = Modifier.fillMaxWidth()
         )
+        ImagePickerField(albumCoverUri)
 
 
 
@@ -106,7 +117,7 @@ fun EditContent(
             val updatedSong = data.song.copy(
                 title = data.song.title,
                 artist = data.song.artist,
-                //albumCoverUri = albumCoverUri.value
+                albumCoverUri = albumCoverUri.value
             )
             viewModel.update(updatedSong) // volání funkce ve ViewModelu
             navigation.returnBack()
@@ -115,3 +126,44 @@ fun EditContent(
         }
     }
 }
+
+@Composable
+fun ImagePickerField(albumCoverUri: MutableState<String>) {
+    val context = LocalContext.current
+    val contentResolver = context.contentResolver
+
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+        onResult = { uri ->
+            uri?.let {
+                // Trvalé oprávnění k URI
+                contentResolver.takePersistableUriPermission(
+                    it,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+                albumCoverUri.value = it.toString()
+            }
+        }
+    )
+
+    Column {
+        Button(onClick = {
+            launcher.launch(arrayOf("image/*"))
+        }) {
+            Text("Vybrat obrázek")
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        if (albumCoverUri.value.isNotEmpty()) {
+            AsyncImage(
+                model = albumCoverUri.value,
+                contentDescription = null,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(200.dp)
+            )
+        }
+    }
+}
+

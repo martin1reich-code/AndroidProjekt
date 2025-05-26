@@ -11,9 +11,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.QuestionMark
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
@@ -31,12 +33,15 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
 import cz.mendelu.pef.project.database.Song
 import cz.mendelu.pef.project.navigation.INavigationRouter
 import cz.mendelu.pef.project.navigation.NavigationRouterImpl
@@ -120,13 +125,24 @@ fun FavoriteContent(songs: List<Song>, paddingValues: PaddingValues,navigation: 
                     horizontalArrangement = Arrangement.Start
                 ) {
                     // Ikona alba nebo zástupná ikona
-                    Icon(
-                        imageVector = Icons.Outlined.Favorite, // nebo jiná ikona
-                        contentDescription = "Song Icon",
-                        modifier = Modifier
-                            .size(30.dp)
-                            .padding(end = 8.dp)
-                    )
+                    song.albumCoverUri?.let { uri ->
+                        AsyncImage(
+                            model = uri,
+                            contentDescription = "Album Cover",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .padding(end = 20.dp)             // padding nejdřív
+                                .size(80.dp)                      // čtvercová velikost
+                                .clip(RoundedCornerShape(16.dp))  // zaoblení rohů
+                        )
+                    }
+                        ?: Icon(
+                            imageVector = Icons.Filled.QuestionMark,
+                            contentDescription = "cove",
+                            modifier = Modifier
+                                .size(40.dp)
+
+                        )
 
                     // Text pro název a umělce písně
                     Text(
@@ -147,7 +163,7 @@ fun FavoriteContent(songs: List<Song>, paddingValues: PaddingValues,navigation: 
                         contentDescription = if (song.isFavorite) "Vybráno" else "Nevybráno",
                         modifier = Modifier
                             .size(40.dp)
-                            .clickable { viewModel.toggleFavorite(song) }
+                            .clickable { viewModel.toggleFavorite(song) }.align(Alignment.CenterVertically)
                     )
                 }
             }

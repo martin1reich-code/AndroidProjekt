@@ -113,6 +113,30 @@ class DetailViewModel @Inject constructor(
         mediaPlayer?.release()
         progressJob?.cancel()
     }
+    fun checkIfSongExists(id: Long, onResult: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            val song = repository.getById(id)
+            onResult(song != null)
+        }
+    }
+    fun getPreviousValidSongId(currentId: Long, onResult: (Long?) -> Unit) {
+        viewModelScope.launch {
+            val previousId = repository.getPreviousValidSongId(currentId)
+            onResult(previousId)
+        }
+    }
+    fun navigateToPreviousSong(currentId: Long, onResult: (Long?) -> Unit) {
+        viewModelScope.launch {
+            val previousId = repository.getPreviousValidSongId(currentId)
+            onResult(previousId)
+        }
+    }
+    fun navigateToNextSong(currentId: Long, onResult: (Long?) -> Unit) {
+        viewModelScope.launch {
+            val nextId = repository.getNextValidSongId(currentId)
+            onResult(nextId)
+        }
+    }
 
 
 

@@ -75,5 +75,6 @@ dependencies {
     implementation(libs.hilt.compose)
     ksp(libs.hilt.compiler.ksp)
 
+    implementation(libs.coil.compose)
 
 }

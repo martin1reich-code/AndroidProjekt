@@ -22,5 +22,30 @@ class SongLocalRepositoryImpl @Inject constructor(private val SongsDao: SongsDao
     override suspend fun delete(song: Song) {
         SongsDao.delete(song)
     }
+    override suspend fun getPreviousValidSongId(currentId: Long): Long? {
+        var current = currentId - 1L
+        while (current > 0) {
+            val song = SongsDao.getById(current)
+            if (song != null) {
+                return current
+            }
+            current--
+        }
+        return null
+    }
+    override suspend fun getNextValidSongId(currentId: Long): Long? {
+        val maxId = SongsDao.getMaxSongId() ?: return null
+        var current = currentId + 1L
+        while (current <= maxId) {
+            val song = SongsDao.getById(current)
+            if (song != null) {
+                return current
+            }
+            current++
+        }
+        return null
+    }
+
 
 }
+

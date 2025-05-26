@@ -2,17 +2,24 @@ package com.example.project
 
 import android.media.MediaPlayer
 import android.net.Uri
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -26,12 +33,16 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
 import cz.mendelu.pef.project.database.Song
 import cz.mendelu.pef.project.navigation.INavigationRouter
 import cz.mendelu.pef.project.navigation.NavigationRouterImpl
@@ -61,7 +72,7 @@ fun DetailScreen(navigation: INavigationRouter,id: Long?){
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis ) },navigationIcon = {
                     IconButton(onClick = {
-                        navigation.returnBack()
+                        navigation.navigateToListScreen()
                     }) {
                         Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
                     }
@@ -77,7 +88,7 @@ fun DetailScreen(navigation: INavigationRouter,id: Long?){
         },
 
     ) {
-        DetailContent(it,viewModel)
+        DetailContent(it,viewModel,navigation)
     }
 
 
@@ -90,12 +101,16 @@ fun DetailScreen(navigation: INavigationRouter,id: Long?){
 fun DetailContent(
     paddingValues: PaddingValues,
     viewModel: DetailViewModel = hiltViewModel() // přístup k songu i funkcím
+    ,navigation: INavigationRouter
+
 ) {
     val state = viewModel.detailUIState.collectAsStateWithLifecycle()
     val song = state.value.song
 
     val isPlaying = state.value.isPlaying
     val progress = state.value.playbackProgress
+
+
 
 
 
@@ -106,24 +121,71 @@ fun DetailContent(
             .fillMaxSize()
     ) {
         // 1. Obrázek (album cover)
-       /* song.albumCoverUri?.let { uri ->
+        song.albumCoverUri?.let { uri ->
             AsyncImage( // coil-compose dependency
                 model = uri,
                 contentDescription = "Album Cover",
+                contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(1f)
+                    .clip(RoundedCornerShape(20.dp))
             )
         } ?: Text("Obrázek není dostupný")
 
         Spacer(modifier = Modifier.padding(16.dp))
-*/
-        // 2. Tlačítko pro přehrání / pozastavení
-        Button(onClick = {
-            if (isPlaying) viewModel.pauseSong() else viewModel.playSong()
-        }) {
-            Text(if (isPlaying) "Pozastavit" else "Přehrát")
+
+        Row(
+            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            IconButton(onClick = {
+                if(song.id > 0){
+                    viewModel.navigateToPreviousSong(song.id) { previousId ->
+                        if (previousId != null) {
+                            navigation.navigateToDetailScreen(previousId)
+                        } else {
+                            //Toast.makeText(context, "Žádná předchozí skladba neexistuje", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }else{
+
+                }
+            }
+            ) {
+                Icon(
+                    imageVector = Icons.Default.SkipPrevious,
+                    contentDescription = "Předchozí"
+                )
+            }
+
+            IconButton(onClick = {
+                if (isPlaying) viewModel.pauseSong() else viewModel.playSong()
+            }) {
+                Icon(
+                    imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                    contentDescription = if (isPlaying) "Pozastavit" else "Přehrát"
+                )
+            }
+
+            IconButton(
+                onClick = {
+                    viewModel.navigateToNextSong(song.id) { nextId ->
+                        if (nextId != null) {
+                            navigation.navigateToDetailScreen(nextId)
+                        } else {
+                            //Toast.makeText(context, "Žádná další skladba neexistuje", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            ) {
+                Icon(
+                    imageVector = Icons.Default.SkipNext,
+                    contentDescription = "Další"
+                )
+            }
         }
+
 
         Spacer(modifier = Modifier.padding(8.dp))
 
