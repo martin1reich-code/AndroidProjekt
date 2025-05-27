@@ -30,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -55,7 +56,7 @@ fun EditScreen(navigation: INavigationRouter,id: Long?){
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Editace" ) },navigationIcon = {
+                title = { Text(stringResource(R.string.edit_title)) },navigationIcon = {
                     IconButton(onClick = {
                         navigation.returnBack()
                     }) {
@@ -66,7 +67,7 @@ fun EditScreen(navigation: INavigationRouter,id: Long?){
                         viewModel.removeSong()
                         navigation.navigateToListScreen()
                     }) {
-                        Icon(imageVector = Icons.Outlined.Delete, contentDescription = null)
+                        Icon(imageVector = Icons.Outlined.Delete, contentDescription = stringResource(R.string.delete_song))
                     }
                 },
 
@@ -97,14 +98,14 @@ fun EditContent(
         OutlinedTextField(
             value = data.song.title,
             onValueChange = { viewModel.onTextChanged("tit",it) },
-            label = { Text("Název skladby") },
+            label = { Text(stringResource(R.string.song_title)) },
             modifier = Modifier.fillMaxWidth()
         )
 
         OutlinedTextField(
             value = data.song.artist,
             onValueChange = { viewModel.onTextChanged("art",it) },
-            label = { Text("Interpret") },
+            label = { Text(stringResource(R.string.song_artist)) },
             modifier = Modifier.fillMaxWidth()
         )
         ImagePickerField(albumCoverUri)
@@ -122,7 +123,7 @@ fun EditContent(
             viewModel.update(updatedSong) // volání funkce ve ViewModelu
             navigation.returnBack()
         }) {
-            Text("Uložit změny")
+            Text(stringResource(R.string.save_changes))
         }
     }
 }
@@ -131,6 +132,7 @@ fun EditContent(
 fun ImagePickerField(albumCoverUri: MutableState<String>) {
     val context = LocalContext.current
     val contentResolver = context.contentResolver
+
 
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
@@ -150,7 +152,7 @@ fun ImagePickerField(albumCoverUri: MutableState<String>) {
         Button(onClick = {
             launcher.launch(arrayOf("image/*"))
         }) {
-            Text("Vybrat obrázek")
+            Text(stringResource(R.string.select_image))
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -164,6 +166,9 @@ fun ImagePickerField(albumCoverUri: MutableState<String>) {
                     .height(200.dp)
             )
         }
+
     }
+
 }
+
 

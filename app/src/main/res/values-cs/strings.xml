@@ -1,4 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Project</string>
+
+    <string name="album_cover">Obal alba</string>
+    <string name="image_not_available">Obrázek není dostupný</string>
+    <string name="previous_song">Předchozí</string>
+    <string name="play_song">Přehrát</string>
+    <string name="pause_song">Pozastavit</string>
+    <string name="next_song">Další</string>
+    <string name="edit_title">Editace</string>
+    <string name="delete_song">Smazat skladbu</string>
+    <string name="song_title">Název skladby</string>
+    <string name="song_artist">Interpret</string>
+    <string name="select_image">Vybrat obrázek</string>
+    <string name="save_changes">Uložit změny</string>
+    <string name="favorites_title">Oblíbené</string>
+    <string name="nav_home">Domů</string>
+    <string name="nav_favorites">Oblíbené</string>
+    <string name="nav_settings">Nastavení</string>
+    <string name="album_cover_desc">Obal alba</string>
+    <string name="no_cover">Žádný obal</string>
+    <string name="favorite_selected">Vybráno</string>
+    <string name="favorite_unselected">Nevybráno</string>
+    <string name="add_song_title">Nová skladba</string>
+    <string name="song_title_label">Název skladby</string>
+    <string name="song_artist_label">Interpret</string>
+    <string name="pick_file_button">Vybrat soubor ze zařízení</string>
+    <string name="confirm_button">Potvrdit</string>
+    <string name="music">Hudba</string>
 </resources>

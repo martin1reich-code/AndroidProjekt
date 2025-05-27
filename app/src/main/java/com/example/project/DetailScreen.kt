@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -97,6 +98,8 @@ fun DetailScreen(navigation: INavigationRouter,id: Long?){
 }
 
 
+
+
 @Composable
 fun DetailContent(
     paddingValues: PaddingValues,
@@ -124,14 +127,14 @@ fun DetailContent(
         song.albumCoverUri?.let { uri ->
             AsyncImage( // coil-compose dependency
                 model = uri,
-                contentDescription = "Album Cover",
+                contentDescription = stringResource(R.string.album_cover),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(1f)
                     .clip(RoundedCornerShape(20.dp))
             )
-        } ?: Text("Obrázek není dostupný")
+        } ?: Text(stringResource(R.string.image_not_available))
 
         Spacer(modifier = Modifier.padding(16.dp))
 
@@ -155,7 +158,7 @@ fun DetailContent(
             ) {
                 Icon(
                     imageVector = Icons.Default.SkipPrevious,
-                    contentDescription = "Předchozí"
+                    contentDescription = stringResource(R.string.previous_song)
                 )
             }
 
@@ -165,6 +168,7 @@ fun DetailContent(
                 Icon(
                     imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                     contentDescription = if (isPlaying) "Pozastavit" else "Přehrát"
+                    //stringResource(if (isPlaying) R.string.pause_song else R.string.play_song)
                 )
             }
 
@@ -181,7 +185,7 @@ fun DetailContent(
             ) {
                 Icon(
                     imageVector = Icons.Default.SkipNext,
-                    contentDescription = "Další"
+                    contentDescription = stringResource(R.string.next_song)
                 )
             }
         }

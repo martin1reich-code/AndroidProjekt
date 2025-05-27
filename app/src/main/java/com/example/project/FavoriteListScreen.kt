@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -76,26 +77,26 @@ fun FavoriteListScreen(navigation: INavigationRouter){
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Oblibene") }
+                title = { Text(stringResource(R.string.favorites_title)) }
             )
         },bottomBar = {
             NavigationBar {
                 NavigationBarItem(
                     selected = false, // podle aktuální obrazovky
                     onClick = { navigation.navigateToListScreen() },
-                    icon = { Icon(Icons.Default.MusicNote, contentDescription = "Domů") },
+                    icon = { Icon(Icons.Default.MusicNote, contentDescription = stringResource(R.string.nav_home)) },
                     //label = { Text("Domů") }
                 )
                 NavigationBarItem(
                     selected = true,
                     onClick = { /* navigation.navigateToFavoriteListScreen()*/ },
-                    icon = { Icon(Icons.Default.Star, contentDescription = "Oblíbené") },
+                    icon = { Icon(Icons.Default.Star, contentDescription = stringResource(R.string.nav_favorites)) },
                     //label = { Text("Hledat") }
                 )
                 NavigationBarItem(
                     selected = false,
                     onClick = { navigation.navigateToSetingsScreen() },
-                    icon = { Icon(Icons.Default.Settings, contentDescription = "nastavení") },
+                    icon = { Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.nav_settings)) },
                     //label = { Text("Profil") }
                 )
             }
@@ -128,7 +129,7 @@ fun FavoriteContent(songs: List<Song>, paddingValues: PaddingValues,navigation: 
                     song.albumCoverUri?.let { uri ->
                         AsyncImage(
                             model = uri,
-                            contentDescription = "Album Cover",
+                            contentDescription = stringResource(R.string.album_cover_desc),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .padding(end = 20.dp)             // padding nejdřív
@@ -138,7 +139,7 @@ fun FavoriteContent(songs: List<Song>, paddingValues: PaddingValues,navigation: 
                     }
                         ?: Icon(
                             imageVector = Icons.Filled.QuestionMark,
-                            contentDescription = "cove",
+                            contentDescription = stringResource(R.string.no_cover),
                             modifier = Modifier
                                 .size(40.dp)
 
@@ -160,7 +161,7 @@ fun FavoriteContent(songs: List<Song>, paddingValues: PaddingValues,navigation: 
                     // Ikona pro označení oblíbenosti
                     Icon(
                         imageVector = if (song.isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
-                        contentDescription = if (song.isFavorite) "Vybráno" else "Nevybráno",
+                        contentDescription = if (song.isFavorite) stringResource(R.string.favorite_selected) else stringResource(R.string.favorite_unselected),
                         modifier = Modifier
                             .size(40.dp)
                             .clickable { viewModel.toggleFavorite(song) }.align(Alignment.CenterVertically)

@@ -49,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
@@ -133,7 +134,7 @@ fun ListScreen(navigation: INavigationRouter) {
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Hudba") }
+                title = { Text(stringResource(R.string.music)) }
             )
         },
         floatingActionButton = {
@@ -142,26 +143,26 @@ fun ListScreen(navigation: INavigationRouter) {
                 // navigation.navigateToAddSong()
                 showBottomSheet= true
             }) {
-                Icon(Icons.Default.Add, contentDescription = "Přidat skladbu")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_song_title))
             }
         },bottomBar = {
             NavigationBar {
                 NavigationBarItem(
                     selected = true, // podle aktuální obrazovky
                     onClick = {/* navigation.navigateToListScreen()*/ },
-                    icon = { Icon(Icons.Default.MusicNote, contentDescription = "Domů") },
+                    icon = { Icon(Icons.Default.MusicNote, contentDescription = stringResource(R.string.nav_home)) },
                     //label = { Text("Domů") }
                 )
                 NavigationBarItem(
                     selected = false,
                     onClick = { navigation.navigateToFavoriteListScreen() },
-                    icon = { Icon(Icons.Default.Star, contentDescription = "Oblíbené") },
+                    icon = { Icon(Icons.Default.Star, contentDescription = stringResource(R.string.nav_favorites)) },
                     //label = { Text("Hledat") }
                 )
                 NavigationBarItem(
                     selected = false,
                     onClick = { navigation.navigateToSetingsScreen() },
-                    icon = { Icon(Icons.Default.Settings, contentDescription = "nastavení") },
+                    icon = { Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.nav_settings)) },
                     //label = { Text("Profil") }
                 )
             }
@@ -197,7 +198,7 @@ fun ListContent(songs: List<Song>, paddingValues: PaddingValues,navigation: INav
                 song.albumCoverUri?.let { uri ->
                     AsyncImage(
                         model = uri,
-                        contentDescription = "Album Cover",
+                        contentDescription = stringResource(R.string.album_cover_desc),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .padding(end = 20.dp)             // padding nejdřív
@@ -207,7 +208,7 @@ fun ListContent(songs: List<Song>, paddingValues: PaddingValues,navigation: INav
                 }
                     ?: Icon(
                     imageVector = Icons.Filled.QuestionMark,
-                    contentDescription = "cove",
+                    contentDescription = stringResource(R.string.album_cover_desc),
                     modifier = Modifier
                         .size(40.dp)
 
@@ -229,7 +230,7 @@ fun ListContent(songs: List<Song>, paddingValues: PaddingValues,navigation: INav
                 // Ikona pro označení oblíbenosti
                 Icon(
                     imageVector = if (song.isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
-                    contentDescription = if (song.isFavorite) "Vybráno" else "Nevybráno",
+                    contentDescription = if (song.isFavorite) stringResource(R.string.favorite_selected) else stringResource(R.string.favorite_unselected),
                     modifier = Modifier
                         .size(40.dp)
                         .clickable { viewModel.toggleFavorite(song) }.align(Alignment.CenterVertically)
@@ -260,7 +261,7 @@ fun AddSongBottomSheet(
                 .fillMaxWidth()
         ) {
             Text(
-                text = "Nová skladba",
+                text = stringResource(R.string.add_song_title),
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.padding(bottom = 16.dp)
             )
@@ -268,7 +269,7 @@ fun AddSongBottomSheet(
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it },
-                label = { Text("Název skladby") },
+                label = { Text(stringResource(R.string.song_title_label)) },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -277,7 +278,7 @@ fun AddSongBottomSheet(
             OutlinedTextField(
                 value = artist,
                 onValueChange = { artist = it },
-                label = { Text("Interpret") },
+                label = { Text(stringResource(R.string.song_artist_label)) },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -287,7 +288,7 @@ fun AddSongBottomSheet(
                 onClick = onPickFile,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Vybrat soubor ze zařízení")
+                Text(stringResource(R.string.pick_file_button))
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -299,7 +300,7 @@ fun AddSongBottomSheet(
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Potvrdit")
+                Text(stringResource(R.string.confirm_button))
             }
         }
     }
