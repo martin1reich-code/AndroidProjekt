@@ -76,5 +76,7 @@ dependencies {
     ksp(libs.hilt.compiler.ksp)
 
     implementation(libs.coil.compose)
+    implementation(libs.lottie)
+    implementation(libs.lottie.compose)
 
 }

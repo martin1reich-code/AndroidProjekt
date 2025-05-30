@@ -39,6 +39,8 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -59,16 +61,18 @@ import coil.compose.AsyncImage
 import cz.mendelu.pef.project.navigation.INavigationRouter
 import androidx.activity.compose.rememberLauncherForActivityResult as rememberLauncherForActivityResult1
 
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
+import kotlinx.coroutines.delay
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ListScreen(navigation: INavigationRouter) {
     val viewModel = hiltViewModel<ListScreenViewModel>()
-
-
-
     val state = viewModel.songListUIState.collectAsStateWithLifecycle()
-
     val songs = remember { mutableStateListOf<Song>() }
 
     state.value.let {
@@ -87,6 +91,7 @@ fun ListScreen(navigation: INavigationRouter) {
 
 
     var showBottomSheet by remember { mutableStateOf(false) }
+    val showAnimation = remember { mutableStateOf(false) }
 
     var pickedFileUri by remember { mutableStateOf<Uri?>(null) }
     val context = LocalContext.current
@@ -118,6 +123,7 @@ fun ListScreen(navigation: INavigationRouter) {
                         duration = 25555555
                     )
                 }
+                showAnimation.value = true
                 showBottomSheet = false
             },
             onPickFile = {
@@ -125,10 +131,12 @@ fun ListScreen(navigation: INavigationRouter) {
                 launcher.launch(arrayOf("audio/*"))
             },
             onDismiss = {
-                showBottomSheet = false
+                showBottomSheet =false
+
             }
         )
     }
+
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -168,7 +176,7 @@ fun ListScreen(navigation: INavigationRouter) {
             }
         }
     ) {
-        ListContent(songs = songs, paddingValues = it, navigation = navigation, viewModel=viewModel)
+        ListContent(songs = songs, paddingValues = it, navigation = navigation, viewModel=viewModel, showAnimation = showAnimation)
     }
 
 
@@ -176,9 +184,19 @@ fun ListScreen(navigation: INavigationRouter) {
 
 }
 @Composable
-fun ListContent(songs: List<Song>, paddingValues: PaddingValues,navigation: INavigationRouter, viewModel: ListScreenViewModel) {
+fun ListContent(songs: List<Song>, paddingValues: PaddingValues,navigation: INavigationRouter, viewModel: ListScreenViewModel,
+                showAnimation: MutableState<Boolean>
+) {
     val cislo = intArrayOf(1, 2, 3, 4, 5).toList()
+    if (showAnimation.value) {
+        SongAddedAnimation {
+            showAnimation.value = false
+
+        }
+    }else{
     Box(modifier = Modifier.padding(paddingValues)) {
+
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -239,22 +257,27 @@ fun ListContent(songs: List<Song>, paddingValues: PaddingValues,navigation: INav
         }
     }
     }
-}
+}}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddSongBottomSheet(
     onConfirm: (title: String, artist: String) -> Unit,
     onPickFile: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
     var title by rememberSaveable { mutableStateOf("") }
     var artist by rememberSaveable { mutableStateOf("") }
+
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {
+
+
+
+
         Column(
             modifier = Modifier
                 .padding(16.dp)
@@ -296,7 +319,9 @@ fun AddSongBottomSheet(
             Button(
                 onClick = {
                     onConfirm(title, artist)
+                    // showAnimation = true
                     onDismiss()
+
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -305,5 +330,37 @@ fun AddSongBottomSheet(
         }
     }
 }
+
+@Composable
+fun SongAddedAnimation(onAnimationFinished: () -> Unit) {
+    LaunchedEffect(Unit) {
+        delay(2000) // animace trvá 2 sekundy
+        onAnimationFinished()
+    }
+    val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.animation1746427934914))
+    val progress by animateLottieCompositionAsState(
+        composition = composition,
+        iterations = 1,
+        speed = 1.0f,
+        isPlaying = true,
+        restartOnPlay = false,
+        /*onFinished = {
+            onAnimationFinished()
+        }*/
+    )
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        LottieAnimation(
+            composition = composition,
+            progress = { progress },
+            modifier = Modifier.size(200.dp)
+        )
+    }
+}
+
 
 
