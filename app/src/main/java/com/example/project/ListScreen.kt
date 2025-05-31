@@ -117,7 +117,7 @@ fun ListScreen(navigation: INavigationRouter) {
                     viewModel.insert(
                         title = title,
                         artist = artist,
-                        albumCoverUri = null,
+                        albumCoverUri = "android.resource://com.example.project/${R.drawable.images}",
                         filePath = uri.toString(),  // bezpečně uložené jako String
                         isFavorite = false,
                         duration = 25555555

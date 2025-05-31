@@ -89,7 +89,11 @@ fun EditContent(
 ) {
     // Lokální stav pro editaci
     val albumCoverUri = remember { mutableStateOf(data.song.albumCoverUri ?: "") }
-
+    LaunchedEffect(data.song.albumCoverUri) {
+        if (!data.song.albumCoverUri.isNullOrEmpty()) {
+            albumCoverUri.value = data.song.albumCoverUri ?: ""
+        }
+    }
 
     Column(modifier = Modifier
         .padding(paddingValues)
