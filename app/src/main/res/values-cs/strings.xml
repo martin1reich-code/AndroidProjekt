@@ -28,4 +28,6 @@
     <string name="pick_file_button">Vybrat soubor ze zařízení</string>
     <string name="confirm_button">Potvrdit</string>
     <string name="music">Hudba</string>
+    <string name="language">Jazyk</string>
+    <string name="darkmode">Temný Režim</string>
 </resources>

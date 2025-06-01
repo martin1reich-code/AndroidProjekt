@@ -57,7 +57,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.ImageLoader
 import coil.compose.AsyncImage
+import coil.decode.SvgDecoder
+import coil.request.ImageRequest
 import cz.mendelu.pef.project.navigation.INavigationRouter
 import androidx.activity.compose.rememberLauncherForActivityResult as rememberLauncherForActivityResult1
 
@@ -195,7 +198,34 @@ fun ListContent(songs: List<Song>, paddingValues: PaddingValues,navigation: INav
         }
     }else{
     Box(modifier = Modifier.padding(paddingValues)) {
+        if (songs.isEmpty()) {
+            val context = LocalContext.current
+            val imageLoader = ImageLoader.Builder(context)
+                .components {
+                    add(SvgDecoder.Factory())
+                }
+                .build()
+            // 🖼️ Zobrazení obrázku a textu, když je seznam prázdný
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(32.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                AsyncImage(
+                    model = ImageRequest.Builder(context)
+                        .data("android.resource://${context.packageName}/raw/undrawsvg")
+                        .build(),
+                    imageLoader = imageLoader,
+                    contentDescription = "Prázdný stav",
+                    modifier = Modifier.size(200.dp),
+                    contentScale = ContentScale.Fit
+                )
+                Spacer(modifier = Modifier.height(16.dp))
 
+            }
+        } else {
 
     LazyColumn(
         modifier = Modifier
@@ -256,7 +286,7 @@ fun ListContent(songs: List<Song>, paddingValues: PaddingValues,navigation: INav
             }
         }
     }
-    }
+    }}
 }}
 
 @OptIn(ExperimentalMaterial3Api::class)

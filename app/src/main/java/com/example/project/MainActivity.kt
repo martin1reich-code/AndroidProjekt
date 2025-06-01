@@ -8,15 +8,22 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.project.ui.theme.ProjectTheme
 import cz.mendelu.pef.project.navigation.Destination
 import cz.mendelu.pef.project.navigation.NavGraph
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import androidx.compose.runtime.getValue
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
     override fun attachBaseContext(newBase: Context) {
         val locale = loadLocale(newBase)
         val config = Configuration(newBase.resources.configuration)
@@ -24,16 +31,23 @@ class MainActivity : ComponentActivity() {
         val context = newBase.createConfigurationContext(config)
         super.attachBaseContext(context)
     }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
         setContent {
-            ProjectTheme {
+            val context = LocalContext.current
+            val darkModeFlow = remember { DarkModePreferences.getDarkMode(context) }
+            val isDarkMode by darkModeFlow.collectAsState(initial = false)
+
+            ProjectTheme(darkTheme = isDarkMode) {
                 NavGraph(startDestination = Destination.ListScreen.route)
             }
         }
     }
 }
+
 
 @Composable
 fun Greeting(name: String, modifier: Modifier = Modifier) {

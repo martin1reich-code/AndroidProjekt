@@ -78,5 +78,7 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.lottie)
     implementation(libs.lottie.compose)
+    implementation(libs.datastore.preferences)
+    implementation(libs.coil.svg)
 
 }

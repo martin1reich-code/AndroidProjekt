@@ -3,10 +3,13 @@ package com.example.project
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -35,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,10 +46,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.ImageLoader
 import coil.compose.AsyncImage
+import coil.decode.SvgDecoder
+import coil.request.ImageRequest
 import cz.mendelu.pef.project.database.Song
 import cz.mendelu.pef.project.navigation.INavigationRouter
-import cz.mendelu.pef.project.navigation.NavigationRouterImpl
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -108,7 +115,9 @@ fun FavoriteListScreen(navigation: INavigationRouter){
 
 @Composable
 fun FavoriteContent(songs: List<Song>, paddingValues: PaddingValues,navigation: INavigationRouter, viewModel: ListScreenViewModel){
+   var index: Int =0
     Box(modifier = Modifier.padding(paddingValues)) {
+
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -116,6 +125,7 @@ fun FavoriteContent(songs: List<Song>, paddingValues: PaddingValues,navigation: 
         ) {
             items(songs) { song ->
                 if (song.isFavorite == true){
+                    index++
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -170,5 +180,36 @@ fun FavoriteContent(songs: List<Song>, paddingValues: PaddingValues,navigation: 
             }
         }
     }
+
+
+        if (index==0) {
+            val context = LocalContext.current
+            val imageLoader = ImageLoader.Builder(context)
+                .components {
+                    add(SvgDecoder.Factory())
+                }
+                .build()
+            // 🖼️ Zobrazení obrázku a textu, když je seznam prázdný
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(32.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                AsyncImage(
+                    model = ImageRequest.Builder(context)
+                        .data("android.resource://${context.packageName}/raw/undrawsvg")
+                        .build(),
+                    imageLoader = imageLoader,
+                    contentDescription = "Prázdný stav",
+                    modifier = Modifier.size(200.dp),
+                    contentScale = ContentScale.Fit
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+
+            }
+        }
     }
-}
+    }
+
