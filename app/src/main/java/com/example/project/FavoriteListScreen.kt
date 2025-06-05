@@ -41,6 +41,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -113,83 +114,27 @@ fun FavoriteListScreen(navigation: INavigationRouter){
     }
 }
 
+
 @Composable
-fun FavoriteContent(songs: List<Song>, paddingValues: PaddingValues,navigation: INavigationRouter, viewModel: ListScreenViewModel){
-   var index: Int =0
+fun FavoriteContent(
+    songs: List<Song>,
+    paddingValues: PaddingValues,
+    navigation: INavigationRouter,
+    viewModel: ListScreenViewModel
+) {
+    val favoriteSongs = songs.filter { it.isFavorite == true }
+
     Box(modifier = Modifier.padding(paddingValues)) {
 
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-        ) {
-            items(songs) { song ->
-                if (song.isFavorite == true){
-                    index++
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            navigation.navigateToDetailScreen(song.id)
-                        }
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.Start
-                ) {
-                    // Ikona alba nebo zástupná ikona
-                    song.albumCoverUri?.let { uri ->
-                        AsyncImage(
-                            model = uri,
-                            contentDescription = stringResource(R.string.album_cover_desc),
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .padding(end = 20.dp)             // padding nejdřív
-                                .size(80.dp)                      // čtvercová velikost
-                                .clip(RoundedCornerShape(16.dp))  // zaoblení rohů
-                        )
-                    }
-                        ?: Icon(
-                            imageVector = Icons.Filled.QuestionMark,
-                            contentDescription = stringResource(R.string.no_cover),
-                            modifier = Modifier
-                                .size(40.dp)
-
-                        )
-
-                    // Text pro název a umělce písně
-                    Text(
-                        text = song.title + " - " + song.artist,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 24.sp,
-                        modifier = Modifier
-                            .align(Alignment.CenterVertically) // Vertikální zarovnání na střed
-                            .weight(1f) // Zabere zbylý prostor
-                            .padding(end = 8.dp)
-                    )
-
-                    // Ikona pro označení oblíbenosti
-                    Icon(
-                        imageVector = if (song.isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
-                        contentDescription = if (song.isFavorite) stringResource(R.string.favorite_selected) else stringResource(R.string.favorite_unselected),
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clickable { viewModel.toggleFavorite(song) }.align(Alignment.CenterVertically)
-                    )
-                }
-            }
-        }
-    }
-
-
-        if (index==0) {
+        if (favoriteSongs.isEmpty()) {
+            // Zobraz "prázdný stav"
             val context = LocalContext.current
             val imageLoader = ImageLoader.Builder(context)
                 .components {
                     add(SvgDecoder.Factory())
                 }
                 .build()
-            // 🖼️ Zobrazení obrázku a textu, když je seznam prázdný
+
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -199,17 +144,80 @@ fun FavoriteContent(songs: List<Song>, paddingValues: PaddingValues,navigation: 
             ) {
                 AsyncImage(
                     model = ImageRequest.Builder(context)
-                        .data("android.resource://${context.packageName}/raw/undrawsvg")
+                        .data("android.resource://${context.packageName}/raw/undrawhearth")
                         .build(),
                     imageLoader = imageLoader,
-                    contentDescription = "Prázdný stav",
+                    contentDescription = null,
                     modifier = Modifier.size(200.dp),
                     contentScale = ContentScale.Fit
                 )
                 Spacer(modifier = Modifier.height(16.dp))
 
+                Text(
+                    text = stringResource(R.string.isempty),
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Medium,
+                    textAlign = TextAlign.Center
+                )
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                items(favoriteSongs) { song ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { navigation.navigateToDetailScreen(song.id) }
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.Start
+                    ) {
+                        // Ikona alba nebo zástupná ikona
+                        song.albumCoverUri?.let { uri ->
+                            AsyncImage(
+                                model = uri,
+                                contentDescription = stringResource(R.string.album_cover_desc),
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .padding(end = 20.dp)
+                                    .size(80.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                            )
+                        } ?: Icon(
+                            imageVector = Icons.Filled.QuestionMark,
+                            contentDescription = stringResource(R.string.no_cover),
+                            modifier = Modifier.size(40.dp)
+                        )
+
+                        Text(
+                            text = "${song.title} - ${song.artist}",
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 24.sp,
+                            modifier = Modifier
+                                .align(Alignment.CenterVertically)
+                                .weight(1f)
+                                .padding(end = 8.dp)
+                        )
+
+                        Icon(
+                            imageVector = if (song.isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
+                            contentDescription = if (song.isFavorite)
+                                stringResource(R.string.favorite_selected)
+                            else stringResource(R.string.favorite_unselected),
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clickable { viewModel.toggleFavorite(song) }
+                                .align(Alignment.CenterVertically)
+                        )
+                    }
+                }
             }
         }
     }
-    }
+}
+
 

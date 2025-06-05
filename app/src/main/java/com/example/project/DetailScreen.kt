@@ -141,8 +141,12 @@ fun DetailContent(
 
         Spacer(modifier = Modifier.padding(16.dp))
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-            Text(song.title)
-            Text(song.artist)}
+            Text(song.title,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis )
+            Text(song.artist,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis )}
         Spacer(modifier = Modifier.padding(8.dp))
 
         // 3. Progress bar
