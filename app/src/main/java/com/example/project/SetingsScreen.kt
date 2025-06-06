@@ -106,8 +106,9 @@ fun SettingsContent(paddingValues: PaddingValues) {
     // Načti stav dark mode z DataStore (převod Flow na State)
     val darkModeEnabled by DarkModePreferences.getDarkMode(context).collectAsState(initial = false)
 
-    Column(modifier = Modifier.padding(paddingValues).padding(horizontal = 16.dp, vertical = 8.dp)) {
+    Column(modifier = Modifier.padding(paddingValues).padding(horizontal = 32.dp, vertical = 8.dp)) {
         Text(stringResource(R.string.version) + "1.0.0")
+        Spacer(modifier = Modifier.padding(8.dp))
         // Tady tvůj přepínač (Switch)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(text = "Dark Mode")
@@ -121,7 +122,7 @@ fun SettingsContent(paddingValues: PaddingValues) {
                 }
             )
         }
-
+        Spacer(modifier = Modifier.padding(8.dp))
         // Tady můžeš volat LanguageSwitcher, nebo další UI prvky
         LanguageSwitcher(paddingValues)
     }
@@ -163,7 +164,7 @@ fun LanguageSwitcher(paddingValues: PaddingValues) {
         }
     }
 
-    Column(modifier = Modifier.padding(paddingValues)) {
+    Column() {
         ExposedDropdownMenuBox(
             expanded = expanded,
             onExpandedChange = { expanded = !expanded }

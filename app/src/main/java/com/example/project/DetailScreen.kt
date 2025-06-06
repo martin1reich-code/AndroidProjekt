@@ -158,10 +158,10 @@ fun DetailContent(
         )
 
         // 4. Info čas
-        Text(
+        /*Text(
             text = "${(progress * song.duration / 1000).toInt()}s / ${song.duration / 1000}s",
             modifier = Modifier.padding(top = 4.dp)
-        )
+        )*/
         Spacer(modifier = Modifier.padding(8.dp))
         Row(
             horizontalArrangement = Arrangement.Center,

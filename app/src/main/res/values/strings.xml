@@ -29,7 +29,8 @@
     <string name="language">Language</string>
     <string name="darkmode">Dark Mode</string>
     <string name="isempty">Pick some songs</string>
-    <string name="version">App version: </string>
+    <string name="version">App version:  </string>
+    <string name="search">Search </string>
 
 
 

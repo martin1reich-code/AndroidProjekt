@@ -112,6 +112,7 @@ fun EditContent(
             label = { Text(stringResource(R.string.song_artist)) },
             modifier = Modifier.fillMaxWidth()
         )
+        Spacer(modifier = Modifier.height(16.dp))
         ImagePickerField(albumCoverUri)
 
 
@@ -126,7 +127,7 @@ fun EditContent(
             )
             viewModel.update(updatedSong) // volání funkce ve ViewModelu
             navigation.returnBack()
-        }) {
+        }, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.save_changes))
         }
     }
@@ -155,7 +156,7 @@ fun ImagePickerField(albumCoverUri: MutableState<String>) {
     Column {
         Button(onClick = {
             launcher.launch(arrayOf("image/*"))
-        }) {
+        }, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.select_image))
         }
 

@@ -25,6 +25,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.QuestionMark
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.ui.Alignment
@@ -34,11 +35,13 @@ import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -79,6 +82,8 @@ fun ListScreen(navigation: INavigationRouter) {
     val viewModel = hiltViewModel<ListScreenViewModel>()
     val state = viewModel.songListUIState.collectAsStateWithLifecycle()
     val songs = remember { mutableStateListOf<Song>() }
+    var searchText by remember { mutableStateOf("") }
+    var isSearching by remember { mutableStateOf(false) }
 
     state.value.let {
         when(it){
@@ -92,6 +97,11 @@ fun ListScreen(navigation: INavigationRouter) {
                 songs.addAll(it.song)
             }
         }
+    }
+    val filteredSongs = if (searchText.isBlank()) {
+        songs
+    } else {
+        songs.filter { it.title.contains(searchText, ignoreCase = true) }
     }
 
 
@@ -147,47 +157,73 @@ fun ListScreen(navigation: INavigationRouter) {
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.music), modifier = Modifier.padding(horizontal = 16.dp)) }
+                title = {
+                    if (isSearching) {
+                        TextField(
+                            value = searchText,
+                            onValueChange = { searchText = it },
+                            placeholder = { Text(stringResource(R.string.search)) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    } else {
+                        Text(
+                            stringResource(R.string.music),
+                            modifier = Modifier.padding(horizontal = 16.dp)
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { isSearching = !isSearching }) {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = "Hledat", modifier = Modifier.padding(end = 16.dp)
+
+                        )
+                    }
+                }
             )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = {
-                // Navigace na obrazovku pro přidání nové skladby
-                // navigation.navigateToAddSong()
-                showBottomSheet= true
+                showBottomSheet = true
             }) {
                 Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_song_title))
             }
-        },bottomBar = {
+        },
+        bottomBar = {
             NavigationBar {
                 NavigationBarItem(
-                    selected = true, // podle aktuální obrazovky
-                    onClick = {/* navigation.navigateToListScreen()*/ },
-                    icon = { Icon(Icons.Default.MusicNote, contentDescription = stringResource(R.string.nav_home)) },
-                    //label = { Text("Domů") }
+                    selected = true,
+                    onClick = { /* navigation.navigateToListScreen() */ },
+                    icon = { Icon(Icons.Default.MusicNote, contentDescription = stringResource(R.string.nav_home)) }
                 )
                 NavigationBarItem(
                     selected = false,
                     onClick = { navigation.navigateToFavoriteListScreen() },
-                    icon = { Icon(Icons.Default.Star, contentDescription = stringResource(R.string.nav_favorites)) },
-                    //label = { Text("Hledat") }
+                    icon = { Icon(Icons.Default.Star, contentDescription = stringResource(R.string.nav_favorites)) }
                 )
                 NavigationBarItem(
                     selected = false,
                     onClick = { navigation.navigateToSetingsScreen() },
-                    icon = { Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.nav_settings)) },
-                    //label = { Text("Profil") }
+                    icon = { Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.nav_settings)) }
                 )
             }
         }
-    ) {
-        ListContent(songs = songs, paddingValues = it, navigation = navigation, viewModel=viewModel, showAnimation = showAnimation)
+    ) { padding ->
+        ListContent(
+            songs = filteredSongs,
+            paddingValues = padding,
+            navigation = navigation,
+            viewModel = viewModel,
+            showAnimation = showAnimation
+        )
     }
-
-
-
-
 }
+
+
+
+
+
 @Composable
 fun ListContent(songs: List<Song>, paddingValues: PaddingValues,navigation: INavigationRouter, viewModel: ListScreenViewModel,
                 showAnimation: MutableState<Boolean>
