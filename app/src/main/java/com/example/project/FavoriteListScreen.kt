@@ -85,7 +85,7 @@ fun FavoriteListScreen(navigation: INavigationRouter){
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.favorites_title)) }
+                title = { Text(stringResource(R.string.favorites_title), modifier = Modifier.padding(horizontal = 16.dp)) }
             )
         },bottomBar = {
             NavigationBar {

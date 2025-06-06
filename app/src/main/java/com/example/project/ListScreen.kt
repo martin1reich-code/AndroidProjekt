@@ -147,7 +147,7 @@ fun ListScreen(navigation: INavigationRouter) {
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.music)) }
+                title = { Text(stringResource(R.string.music), modifier = Modifier.padding(horizontal = 16.dp)) }
             )
         },
         floatingActionButton = {

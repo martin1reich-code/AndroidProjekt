@@ -70,7 +70,7 @@ fun DetailScreen(navigation: INavigationRouter,id: Long?){
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text(text = state.value.song.title,
+                title = { Text(text = state.value.song.title, modifier = Modifier.padding(horizontal = 16.dp),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis ) },navigationIcon = {
                     IconButton(onClick = {

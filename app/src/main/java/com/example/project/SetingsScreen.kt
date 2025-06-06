@@ -68,7 +68,7 @@ fun SetingsScreen(navigation: INavigationRouter){
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.nav_settings)) }
+                title = { Text(stringResource(R.string.nav_settings), modifier = Modifier.padding(horizontal = 16.dp)) }
             )
         },bottomBar = {
             NavigationBar {
@@ -99,13 +99,15 @@ fun SetingsScreen(navigation: INavigationRouter){
 
 @Composable
 fun SettingsContent(paddingValues: PaddingValues) {
+
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
     // Načti stav dark mode z DataStore (převod Flow na State)
     val darkModeEnabled by DarkModePreferences.getDarkMode(context).collectAsState(initial = false)
 
-    Column(modifier = Modifier.padding(paddingValues)) {
+    Column(modifier = Modifier.padding(paddingValues).padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Text(stringResource(R.string.version) + "1.0.0")
         // Tady tvůj přepínač (Switch)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(text = "Dark Mode")
@@ -170,7 +172,8 @@ fun LanguageSwitcher(paddingValues: PaddingValues) {
                 readOnly = true,
                 value = selectedText,
                 onValueChange = {},
-                label = { stringResource(R.string.language) },
+                label = { Text(stringResource(R.string.language)) },
+                placeholder = { stringResource(R.string.language) },
                 trailingIcon = {
                     ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
                 },
@@ -181,7 +184,7 @@ fun LanguageSwitcher(paddingValues: PaddingValues) {
 
             DropdownMenu(
                 expanded = expanded,
-                onDismissRequest = { expanded = false }
+                onDismissRequest = { expanded = false }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
             ) {
                 languages.forEach { (label, locale) ->
                     DropdownMenuItem(
@@ -189,7 +192,7 @@ fun LanguageSwitcher(paddingValues: PaddingValues) {
                         onClick = {
                             expanded = false
                             changeLanguage(locale)
-                        }
+                        },modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
                     )
                 }
             }

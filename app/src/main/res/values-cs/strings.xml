@@ -31,4 +31,5 @@
     <string name="language">Jazyk</string>
     <string name="darkmode">Temný Režim</string>
     <string name="isempty">Vyber nějaké písničky</string>
+    <string name="version">Verze aplikace: </string>
 </resources>
