@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -26,8 +27,10 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -52,32 +55,61 @@ fun EditScreen(navigation: INavigationRouter,id: Long?){
     val state = viewModel.editlUIState.collectAsStateWithLifecycle()
 
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.edit_title)) },navigationIcon = {
-                    IconButton(onClick = {
-                        navigation.returnBack()
-                    }) {
-                        Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-                    }
-                },actions = {
-                    IconButton(onClick = {
-                        viewModel.removeSong()
-                        navigation.navigateToListScreen()
-                    }) {
-                        Icon(imageVector = Icons.Outlined.Delete, contentDescription = stringResource(R.string.delete_song))
-                    }
-                },
 
+        var showDialog by remember { mutableStateOf(false) }
+
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            topBar = {
+                TopAppBar(
+                    title = { Text(stringResource(R.string.edit_title)) },
+                    navigationIcon = {
+                        IconButton(onClick = { navigation.returnBack() }) {
+                            Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                        }
+                    },
+                    actions = {
+                        IconButton(onClick = {
+                            showDialog = true // Zobraz dialog
+                        }) {
+                            Icon(
+                                imageVector = Icons.Outlined.Delete,
+                                contentDescription = stringResource(R.string.delete_song)
+                            )
+                        }
+                    }
                 )
-        },
-
+            }
         ) {
-        EditContent(it,viewModel,state.value,navigation)
+            EditContent(it, viewModel, state.value, navigation)
+
+            if (showDialog) {
+                AlertDialog(
+                    onDismissRequest = { showDialog = false },
+                    title = { Text(stringResource(R.string.delete_confirmation_title)) },
+                    text = { Text(stringResource(R.string.delete_confirmation_text)) },
+                    confirmButton = {
+                        Button(onClick = {
+                            viewModel.removeSong()
+                            navigation.navigateToListScreen()
+                            showDialog = false
+                        }) {
+                            Text(stringResource(R.string.delete_confirm))
+                        }
+                    },
+                    dismissButton = {
+                        Button(onClick = {
+                            showDialog = false
+                        }) {
+                            Text(stringResource(R.string.delete_cancel))
+                        }
+                    }
+                )
+            }
+        }
     }
-}
+
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

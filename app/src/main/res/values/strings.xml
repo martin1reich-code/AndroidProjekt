@@ -32,6 +32,10 @@
     <string name="version">App version:  </string>
     <string name="search">Search </string>
     <string name="mandatory">Mandatory item </string>
+    <string name="delete_confirmation_title">Do you realy delete this song?</string>
+    <string name="delete_confirmation_text">This action is permanent.</string>
+    <string name="delete_confirm">Delete</string>
+    <string name="delete_cancel">Cancel</string>
 
 
 

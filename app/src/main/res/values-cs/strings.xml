@@ -34,4 +34,8 @@
     <string name="version">Verze aplikace: </string>
     <string name="search">Hledat </string>
     <string name="mandatory">Povvinné pole </string>
+    <string name="delete_confirmation_title">Opravdu chcete smazat skladbu?</string>
+    <string name="delete_confirmation_text">Tuto akci nelze vrátit zpět.</string>
+    <string name="delete_confirm">Smazat</string>
+    <string name="delete_cancel">Zrušit</string>
 </resources>
